@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StrictInt
 
 
 class UserCreate(BaseModel):
@@ -67,5 +67,22 @@ class EventResponse(BaseModel):
     available_seats: int
     description: Optional[str] = None
     created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class BookingCreate(BaseModel):
+    tickets: StrictInt = Field(..., ge=1)
+
+
+class BookingResponse(BaseModel):
+    id: int
+    user_id: int
+    event_id: int
+    tickets: int
+    total_price: float
+    booking_time: datetime
+    status: str
+    event: Optional[EventResponse] = None
 
     model_config = ConfigDict(from_attributes=True)

@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
-from sqlalchemy import CheckConstraint, Column, DateTime, Float, Integer, String, Text
+from sqlalchemy import CheckConstraint, Column, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import relationship
 
 from app.database import Base
 
@@ -36,3 +37,24 @@ class Event(Base):
     available_seats = Column(Integer, nullable=False)
     description = Column(Text, nullable=True)
     created_at = Column(DateTime, default=utc_now_naive, nullable=False)
+
+    bookings = relationship("Booking", back_populates="event")
+
+
+class Booking(Base):
+    __tablename__ = "bookings"
+    __table_args__ = (
+        CheckConstraint("tickets >= 1", name="ck_bookings_min_tickets"),
+        CheckConstraint("total_price >= 0", name="ck_bookings_non_negative_total"),
+    )
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    event_id = Column(Integer, ForeignKey("events.id", ondelete="CASCADE"), nullable=False, index=True)
+    tickets = Column(Integer, nullable=False)
+    total_price = Column(Float, nullable=False)
+    booking_time = Column(DateTime, default=utc_now_naive, nullable=False)
+    status = Column(String(20), nullable=False, default="confirmed")
+
+    user = relationship("User")
+    event = relationship("Event", back_populates="bookings")
