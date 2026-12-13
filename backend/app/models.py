@@ -38,7 +38,7 @@ class Event(Base):
     description = Column(Text, nullable=True)
     created_at = Column(DateTime, default=utc_now_naive, nullable=False)
 
-    bookings = relationship("Booking", back_populates="event")
+    bookings = relationship("Booking", back_populates="event", cascade="all, delete-orphan")
 
 
 class Booking(Base):

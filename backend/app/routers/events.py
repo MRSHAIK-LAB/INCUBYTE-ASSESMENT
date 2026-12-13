@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import require_admin
 from app.database import get_db
-from app.models import Event, User, utc_now_naive
+from app.models import Booking, Event, User, utc_now_naive
 from app.schemas import AddSeatsRequest, EventCreate, EventResponse, EventUpdate
 
 router = APIRouter(prefix="/api/events", tags=["Events"])
@@ -152,6 +152,17 @@ def delete_event(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Event not found.",
+        )
+
+    active_bookings = (
+        db.query(Booking)
+        .filter(Booking.event_id == event_id, Booking.status == "confirmed")
+        .count()
+    )
+    if active_bookings > 0:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Cannot delete an event with active confirmed bookings.",
         )
 
     db.delete(event)
